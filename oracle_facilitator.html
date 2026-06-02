@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔮 神託ファシリテーター</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&family=Kaisei+Decol:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a0a2e;
+    --surface: #2a1245;
+    --surface2: #351660;
+    --accent: #c084fc;
+    --accent2: #f0abfc;
+    --gold: #fbbf24;
+    --gold2: #fde68a;
+    --text: #f3e8ff;
+    --text2: #d8b4fe;
+    --text3: #a78bda;
+    --border: rgba(192, 132, 252, 0.25);
+    --danger: #f87171;
+    --radius: 14px;
+    --radius-lg: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Zen Kurenaido', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 80%, rgba(192,132,252,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 50%, rgba(30,10,60,0.9) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: var(--max-op, 0.7); transform: scale(1); }
+  }
+
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-top: 1rem;
+  }
+
+  .header-orb {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 0.5rem;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(192,132,252,0.6));
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+
+  h1 {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 30px rgba(240,171,252,0.5);
+    margin-bottom: 0.3rem;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--text3);
+    letter-spacing: 0.15em;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-label {
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-label span { color: var(--accent); }
+
+  .member-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .member-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    transition: border-color 0.2s;
+  }
+  .member-row:hover { border-color: rgba(192,132,252,0.5); }
+  .member-row.is-next {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(251,191,36,0.15);
+  }
+
+  .order-num {
+    font-size: 12px;
+    color: var(--text3);
+    min-width: 18px;
+    text-align: center;
+  }
+  .member-row.is-next .order-num { color: var(--gold); }
+
+  .member-row input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Zen Kurenaido', sans-serif;
+    font-size: 16px;
+    caret-color: var(--accent);
+  }
+  .member-row input::placeholder { color: var(--text3); }
+
+  .next-badge {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: rgba(251,191,36,0.15);
+    color: var(--gold);
+    border: 1px solid rgba(251,191,36,0.4);
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .remove-btn:hover { color: var(--danger); background: rgba(248,113,113,0.1); }
+
+  .add-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    background: none;
+    border: 1px dashed rgba(192,132,252,0.35);
+    border-radius: var(--radius);
+    color: var(--text3);
+    font-family: 'Zen Kurenaido', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .add-btn:hover {
+    background: rgba(192,132,252,0.08);
+    border-color: rgba(192,132,252,0.6);
+    color: var(--accent);
+  }
+
+  .oracle-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #6d28d9 0%, #a855f7 50%, #6d28d9 100%);
+    background-size: 200% 200%;
+    border: none;
+    border-radius: var(--radius-lg);
+    color: #fff;
+    font-family: 'Kaisei Decol', serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    animation: gradientShift 4s ease infinite;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(109,40,217,0.45);
+    position: relative;
+    overflow: hidden;
+  }
+  .oracle-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+  .oracle-btn:hover::before { transform: translateX(100%); }
+  .oracle-btn:hover { box-shadow: 0 6px 32px rgba(168,85,247,0.6); }
+  .oracle-btn:active { transform: scale(0.97); }
+  @keyframes gradientShift {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* ─── Oracle Stage ─── */
+  #oracle-stage {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #oracle-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center top, rgba(192,132,252,0.1) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .oracle-character {
+    font-size: 80px;
+    line-height: 1;
+    animation: oracleSway 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 16px rgba(192,132,252,0.5));
+  }
+  @keyframes oracleSway {
+    0%,100% { transform: rotate(-5deg) scale(1); }
+    50% { transform: rotate(5deg) scale(1.05); }
+  }
+
+  .bubble {
+    position: relative;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.5rem;
+    max-width: 360px;
+    font-size: 15px;
+    color: var(--text2);
+    line-height: 1.7;
+    order: -1;
+  }
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 9px solid transparent;
+    border-top-color: var(--surface2);
+  }
+
+  .sparkles { font-size: 22px; letter-spacing: 10px; }
+  .sparkles.active { animation: sparklePop 1s ease-in-out infinite alternate; }
+  @keyframes sparklePop {
+    from { transform: scale(1); opacity: 0.7; }
+    to { transform: scale(1.15); opacity: 1; }
+  }
+
+  .chosen-box {
+    background: linear-gradient(135deg, rgba(251,191,36,0.12), rgba(253,230,138,0.06));
+    border: 1.5px solid var(--gold);
+    border-radius: var(--radius-lg);
+    padding: 1rem 2.5rem;
+    box-shadow: 0 0 20px rgba(251,191,36,0.2);
+  }
+  .chosen-name {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--gold2);
+    text-shadow: 0 0 20px rgba(251,191,36,0.5);
+    letter-spacing: 0.05em;
+  }
+
+  .next-hint {
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+  }
+
+  .lucky-box {
+    background: linear-gradient(135deg, rgba(52,211,153,0.1), rgba(16,185,129,0.05));
+    border: 1px solid rgba(52,211,153,0.4);
+    border-radius: var(--radius-lg);
+    padding: 0.9rem 1.5rem;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    animation: fadeSlideUp 0.5s ease forwards;
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .lucky-label {
+    font-size: 11px;
+    color: rgba(52,211,153,0.8);
+    letter-spacing: 0.2em;
+    margin-bottom: 6px;
+  }
+  .lucky-item {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 20px;
+    color: #6ee7b7;
+    text-shadow: 0 0 12px rgba(52,211,153,0.4);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.25rem 0;
+  }
+
+  /* confetti burst */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 999;
+    animation: confettiFall var(--dur, 1.2s) ease-in forwards;
+    animation-delay: var(--del, 0s);
+  }
+  @keyframes confettiFall {
+    0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx,0px), var(--dy,120px)) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="wrapper">
+  <header>
+    <span class="header-orb">🔮</span>
+    <h1>神託ファシリテーター</h1>
+    <p class="subtitle">〜 運命の占い師があなたの担当者を告げる 〜</p>
+  </header>
+
+  <div class="card">
+    <p class="card-label"><span>✦</span> メンバーリスト（登録順にローテーション）</p>
+    <div class="member-list" id="member-list"></div>
+    <button class="add-btn" onclick="addMember()">＋ メンバーを追加</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <button class="oracle-btn" onclick="revealOracle()">
+    🔮　今日のファシリテーターを神託せよ　🔮
+  </button>
+
+  <div style="margin-top: 1.5rem;">
+    <div id="oracle-stage">
+      <div class="bubble" id="oracle-message">占い師が水晶玉を磨いています…</div>
+      <div class="oracle-character">🧙</div>
+      <div class="sparkles" id="sparkles">✨ ✨ ✨</div>
+      <div class="chosen-box">
+        <div class="chosen-name" id="chosen-name">???</div>
+      </div>
+      <div class="lucky-box" id="lucky-box" style="display:none;">
+        <div class="lucky-label">✦ 今日のラッキーアイテム ✦</div>
+        <div class="lucky-item" id="lucky-item"></div>
+      </div>
+      <p class="next-hint" id="next-hint"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Stars ──
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `
+    left:${Math.random()*100}%;top:${Math.random()*100}%;
+    width:${size}px;height:${size}px;
+    --d:${(Math.random()*4+2).toFixed(1)}s;
+    --delay:${(Math.random()*5).toFixed(1)}s;
+    --max-op:${(Math.random()*0.6+0.2).toFixed(2)};
+  `;
+  starsEl.appendChild(s);
+}
+
+// ── State ──
+let members = ['山田さん', '田中さん', '鈴木さん'];
+let currentIndex = 0;
+
+const ORACLES = [
+  ['うむ…水晶玉が光を帯びてきたぞ…', '運命の糸が絡まって…解けた！今日の選ばれし者は…'],
+  ['ふむ、星の配置を読んでおる…', '宇宙が激しくうなずいた！担当者は…'],
+  ['む、む、む…（水晶玉を磨く）', 'ピカピカになったら見えた！今日は…'],
+  ['タロットカードをシャッフル中じゃ…', 'めくれたカードに名前が浮かんだ！'],
+  ['お茶の葉を読んでおる…（ずずず）', '茶葉がくっきりと名前の形に！担当は…'],
+  ['天体の動きを観察しておった…', '今日の星座が全力でうなずいておる！'],
+  ['ふわ〜（うとうとしていた）…あっ！', '夢の中でお告げがあったぞ！今日は…'],
+  ['水晶玉が急に曇ってきた…怪しいぞ…', '晴れた！くっきり見えてきた、担当者は…'],
+];
+
+const EMOJIS = ['🧙', '🔮', '🌙', '⭐', '🧿'];
+
+const LUCKY_ITEMS = [
+  '☕ 缶コーヒー', '🍩 ドーナツ', '🖊️ 赤ペン', '🌿 観葉植物', '📎 クリップ',
+  '🎧 イヤホン', '🍵 緑茶', '📓 新しいノート', '🪴 サボテン', '🍫 チョコレート',
+  '🧃 フルーツジュース', '📌 付箋（黄色）', '🖱️ マウスパッド', '🌸 造花', '🍬 飴',
+  '🕯️ アロマキャンドル', '🌙 月モチーフのもの', '🎲 サイコロ', '📿 お守り', '🍀 四つ葉のクローバー',
+  '🧲 マグネット', '🌈 カラフルなペン', '🍋 レモン系のもの', '🔖 しおり', '🧸 ぬいぐるみ',
+];
+
+function renderList() {
+  const list = document.getElementById('member-list');
+  list.innerHTML = '';
+  members.forEach((name, i) => {
+    const isNext = i === currentIndex;
+    const row = document.createElement('div');
+    row.className = 'member-row' + (isNext ? ' is-next' : '');
+    row.innerHTML = `
+      <span class="order-num">${i + 1}</span>
+      <input type="text" value="${esc(name)}" placeholder="名前を入力" />
+      ${isNext ? '<span class="next-badge">次回担当</span>' : ''}
+      <button class="remove-btn" title="削除" onclick="removeMember(${i})">✕</button>
+    `;
+    row.querySelector('input').addEventListener('input', e => {
+      members[i] = e.target.value;
+    });
+    list.appendChild(row);
+  });
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function addMember() {
+  members.push('');
+  renderList();
+  document.querySelectorAll('.member-row input')[members.length - 1].focus();
+}
+
+function removeMember(i) {
+  if (members.length <= 1) return;
+  members.splice(i, 1);
+  if (currentIndex >= members.length) currentIndex = 0;
+  renderList();
+}
+
+function spawnConfetti(x, y) {
+  const colors = ['#c084fc','#fbbf24','#f0abfc','#a78bfa','#34d399','#fb7185'];
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const angle = Math.random() * 360;
+    const dist = 80 + Math.random() * 120;
+    el.style.cssText = `
+      left:${x}px; top:${y}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --dx:${Math.cos(angle*Math.PI/180)*dist}px;
+      --dy:${Math.sin(angle*Math.PI/180)*dist + 60}px;
+      --dur:${(0.8+Math.random()*0.8).toFixed(2)}s;
+      --del:${(Math.random()*0.3).toFixed(2)}s;
+    `;
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+function revealOracle() {
+  const valid = members.filter(m => m.trim());
+  if (valid.length === 0) return;
+
+  const chosen = members[currentIndex]?.trim() || valid[0];
+  const nextIdx = (currentIndex + 1) % valid.length;
+  const nextName = valid[nextIdx];
+  const oracle = ORACLES[Math.floor(Math.random() * ORACLES.length)];
+  const emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+
+  const stage = document.getElementById('oracle-stage');
+  const msgEl = document.getElementById('oracle-message');
+  const nameEl = document.getElementById('chosen-name');
+  const sparkEl = document.getElementById('sparkles');
+  const hintEl = document.getElementById('next-hint');
+  const charEl = document.querySelector('.oracle-character');
+
+  stage.style.display = 'flex';
+  document.getElementById('lucky-box').style.display = 'none';
+  nameEl.textContent = '???';
+  sparkEl.textContent = '✨ ✨ ✨';
+  sparkEl.classList.remove('active');
+  msgEl.textContent = oracle[0];
+  hintEl.textContent = '';
+  charEl.textContent = emoji;
+
+  stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  setTimeout(() => {
+    msgEl.textContent = oracle[1];
+    nameEl.textContent = chosen + ' さん！';
+    sparkEl.textContent = '🎉 🎊 🎉';
+    sparkEl.classList.add('active');
+    hintEl.textContent = `次回の予定：${nextName} さん`;
+
+    const luckyBox = document.getElementById('lucky-box');
+    const luckyEl = document.getElementById('lucky-item');
+    const lucky = LUCKY_ITEMS[Math.floor(Math.random() * LUCKY_ITEMS.length)];
+    luckyEl.textContent = lucky;
+    luckyBox.style.display = 'block';
+    void luckyBox.offsetWidth;
+    luckyBox.style.animation = 'none';
+    luckyBox.style.animation = '';
+
+    const rect = document.querySelector('.chosen-box').getBoundingClientRect();
+    spawnConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+    currentIndex = (currentIndex + 1) % valid.length;
+    renderList();
+  }, 2300);
+}
+
+renderList();
+</script>
+</body>
+</html>
